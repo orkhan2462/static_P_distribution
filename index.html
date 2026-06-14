@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Static Pressure Distribution</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f4f9; padding: 20px; }
+        .simulation-container { display: flex; flex-direction: column; align-items: center; }
+        /* The Tank */
+        #tank { 
+            width: 300px; 
+            height: 400px; 
+            background: linear-gradient(#a0c4ff, #003a8c); /* Visual representation of depth */
+            margin: 20px auto; 
+            position: relative; 
+            border: 4px solid #333; 
+            border-top: none;
+            cursor: crosshair; 
+            box-shadow: 0px 10px 20px rgba(0,0,0,0.2);
+        }
+        /* The interactive gauge */
+        #gauge { 
+            position: absolute; 
+            background: rgba(255, 255, 255, 0.9); 
+            padding: 8px; 
+            border-radius: 4px;
+            border: 1px solid #333; 
+            pointer-events: none; 
+            display: none; 
+            transform: translate(15px, -50%);
+            font-size: 14px;
+            text-align: left;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+        .water-surface { position: absolute; top: 0; width: 100%; border-top: 3px dashed rgba(255,255,255,0.7); }
+    </style>
+</head>
+<body>
+    <h2>Static Pressure Distribution</h2>
+    <p><strong>Formula:</strong> P = ρgh</p>
+    <p>Hover your mouse over the tank to measure the pressure at various depths.</p>
+    
+    <div class="simulation-container">
+        <div id="tank">
+            <div class="water-surface"></div>
+            <div id="gauge">Pressure: 0 kPa</div>
+        </div>
+    </div>
+
+    <script>
+        const tank = document.getElementById('tank');
+        const gauge = document.getElementById('gauge');
+        
+        // Physics constants
+        const rho = 1000; // Density of water in kg/m³
+        const g = 9.81;   // Gravity in m/s²
+        const maxDepth = 10; // Simulating a 10-meter deep tank
+
+        tank.addEventListener('mousemove', (e) => {
+            const rect = tank.getBoundingClientRect();
+            const y = e.clientY - rect.top; // Pixel depth
+            
+            // Calculate real-world physics
+            const depthMeters = (y / rect.height) * maxDepth;
+            const pressure_Pa = rho * g * depthMeters; 
+            const pressure_kPa = pressure_Pa / 1000; 
+
+            // Update UI
+            gauge.style.display = 'block';
+            gauge.style.left = (e.clientX - rect.left) + 'px';
+            gauge.style.top = y + 'px';
+            gauge.innerHTML = `<strong>Depth (h):</strong> ${depthMeters.toFixed(2)} m<br><strong>Pressure (P):</strong> ${pressure_kPa.toFixed(2)} kPa`;
+        });
+
+        tank.addEventListener('mouseleave', () => { 
+            gauge.style.display = 'none'; 
+        });
+    </script>
+</body>
+</html>
